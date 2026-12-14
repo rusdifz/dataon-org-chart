@@ -20,6 +20,7 @@ ENV CGO_ENABLED=0 GOOS=linux GOARCH=amd64
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
     go build \
+      -buildvcs=false \
       -trimpath \
       -ldflags "-s -w -X main.version=${VERSION} -X main.buildTime=${BUILD_TIME}" \
       -o /out/app \
