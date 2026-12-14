@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struktur Organisasi - DataOn Test</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+            margin: 0;
+            padding: 24px;
+        }
+        .container { max-width: 920px; margin: auto; }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        h2 { margin-top: 0; }
+        h3 { margin-top: 0; font-size: 16px; color: #334155; }
+
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+
+        .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        input, select {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+        }
+        input[type="text"] { flex: 1; min-width: 150px; }
+        select { flex: 1.5; min-width: 240px; }
+
+        button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-secondary { background: #e2e8f0; color: #334155; }
+        .btn-edit { background: #f59e0b; color: #fff; padding: 4px 8px; font-size: 12px; }
+        .btn-delete { background: #ef4444; color: #fff; padding: 4px 8px; font-size: 12px; }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        /* Legenda ikon per level */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 12px;
+            color: #475569;
+            margin-bottom: 14px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Hilangkan panah default bawaan browser */
+        summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            user-select: none;
+            transition: background 0.15s ease;
+        }
+        summary::-webkit-details-marker { display: none; }
+        summary:hover, .leaf:hover { background: #f8fafc; }
+
+        .leaf {
+            padding: 6px 8px 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-radius: 6px;
+        }
+
+        /* Kotak ikon [+] / [-] */
+        .toggle-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1px solid #94a3b8;
+            background: #f8fafc;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+        summary:hover .toggle-icon {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #eff6ff;
+        }
+        details > summary .toggle-icon::before { content: "+"; }
+        details[open] > summary .toggle-icon::before { content: "−"; }
+
+        /* Titik penanda node daun */
+        .leaf-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            margin: 0 5px;
+            flex-shrink: 0;
+        }
+
+        /* Garis vertikal & horizontal pohon */
+        ul {
+            list-style: none;
+            padding-left: 24px;
+            border-left: 1.5px solid #cbd5e1;
+            margin: 4px 0 6px 16px;
+        }
+        ul li { position: relative; }
+        ul li::before {
+            content: "";
+            position: absolute;
+            top: 20px;
+            left: -24px;
+            width: 18px;
+            height: 1.5px;
+            background: #cbd5e1;
+        }
+
+        /* Kotak ikon penanda level */
+        .lvl-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .lvl-icon-1 { background: #dbeafe; border: 1px solid #93c5fd; }
+        .lvl-icon-2 { background: #dcfce7; border: 1px solid #86efac; }
+        .lvl-icon-3 { background: #fef9c3; border: 1px solid #fde047; }
+        .lvl-icon-4 { background: #ffedd5; border: 1px solid #fdba74; }
+        .lvl-icon-5 { background: #f3e8ff; border: 1px solid #d8b4fe; }
+
+        /* Badge warna per level */
+        .node-label { font-weight: 600; }
+        .badge {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+        .badge-lvl-1 { background: #dbeafe; color: #1e40af; }
+        .badge-lvl-2 { background: #dcfce7; color: #166534; }
+        .badge-lvl-3 { background: #fef9c3; color: #854d0e; }
+        .badge-lvl-4 { background: #ffedd5; color: #9a3412; }
+        .badge-lvl-5 { background: #f3e8ff; color: #6b21a8; }
+
+        .child-count { font-size: 11px; color: #64748b; font-weight: 500; }
+        .inline-form { display: inline; margin: 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Struktur Organisasi Perusahaan</h2>
+
+    {{if .Error}}
+        <div class="alert alert-error">{{.Error}}</div>
+    {{end}}
+    {{if .Success}}
+        <div class="alert alert-success">{{.Success}}</div>
+    {{end}}
+
+    <!-- Form CREATE -->
+    <div class="card">
+        <h3>Tambah Unit Organisasi</h3>
+        <form id="createForm" action="/org-charts" method="POST" class="form-row">
+            <input type="text" name="code" placeholder="Kode (cth: DVS00020)" required>
+            <input type="text" name="name" placeholder="Nama Unit" required>
+            <select name="parent_id">
+                <option value="">-- Pilih Parent Unit --</option>
+                <optgroup label="🏛️ LEVEL 1 — DIRECTORS">
+                    {{range .Flat}}
+                        {{if eq .Level 1}}
+                            <option value="{{.ID}}">[Lvl {{.Level}}] {{.Code}}. {{.Name}}</option>
+                        {{end}}
+                    {{end}}
+                </optgroup>
+                <optgroup label="🏢 LEVEL 2 — DIVISION">
+                    {{range .Flat}}
+                        {{if eq .Level 2}}
+                            <option value="{{.ID}}">[Lvl {{.Level}}] {{.Code}}. {{.Name}}</option>
+                        {{end}}
+                    {{end}}
+                </optgroup>
+                <optgroup label="📂 LEVEL 3 — DEPARTMENT">
+                    {{range .Flat}}
+                        {{if eq .Level 3}}
+                            <option value="{{.ID}}">[Lvl {{.Level}}] {{.Code}}. {{.Name}}</option>
+                        {{end}}
+                    {{end}}
+                </optgroup>
+                <optgroup label="⚙️ LEVEL 4 — UNIT">
+                    {{range .Flat}}
+                        {{if eq .Level 4}}
+                            <option value="{{.ID}}">[Lvl {{.Level}}] {{.Code}}. {{.Name}}</option>
+                        {{end}}
+                    {{end}}
+                </optgroup>
+            </select>
+            <button type="submit" class="btn-primary">Simpan</button>
+        </form>
+    </div>
+
+    <!-- Form UPDATE (Muncul saat tombol Edit diklik) -->
+    <div class="card" id="editBox" style="display: none; border: 2px solid #f59e0b;">
+        <h3>Edit Unit Organisasi</h3>
+        <form id="editForm" method="POST" class="form-row">
+            <input type="text" id="editCode" name="code" required>
+            <input type="text" id="editName" name="name" required>
+            <select id="editParent" name="parent_id">
+                <option value="">-- Pilih Parent Unit --</option>
+                <optgroup label="🏛️ LEVEL 1 — DIRECTORS">
+                    {{range .Flat}}
+                        {{if eq .Level 1}}
+                            <option value="{{.ID}}">[Lvl {{.Level}}] {{.Code}}. {{.Name}}</option>
+                        {{end}}
+                    {{end}}
+                </optgroup>
+                <optgroup label="🏢 LEVEL 2 — DIVISION">
+                    {{range .Flat}}
+                        {{if eq .Level 2}}
+                            <option value="{{.ID}}">[Lvl {{.Level}}] {{.Code}}. {{.Name}}</option>
+                        {{end}}
+                    {{end}}
+                </optgroup>
+                <optgroup label="📂 LEVEL 3 — DEPARTMENT">
+                    {{range .Flat}}
+                        {{if eq .Level 3}}
+                            <option value="{{.ID}}">[Lvl {{.Level}}] {{.Code}}. {{.Name}}</option>
+                        {{end}}
+                    {{end}}
+                </optgroup>
+                <optgroup label="⚙️ LEVEL 4 — UNIT">
+                    {{range .Flat}}
+                        {{if eq .Level 4}}
+                            <option value="{{.ID}}">[Lvl {{.Level}}] {{.Code}}. {{.Name}}</option>
+                        {{end}}
+                    {{end}}
+                </optgroup>
+            </select>
+            <button type="submit" class="btn-primary">Update</button>
+            <button type="button" class="btn-secondary" onclick="closeEdit()">Batal</button>
+        </form>
+    </div>
+
+    <!-- Tree View -->
+    <div class="card">
+        <div class="toolbar">
+            <h3 style="margin: 0;">Hierarki Organisasi</h3>
+            <div>
+                <button type="button" class="btn-secondary" onclick="toggleAll(true)">Expand All</button>
+                <button type="button" class="btn-secondary" onclick="toggleAll(false)">Collapse All</button>
+            </div>
+        </div>
+
+        <div class="legend">
+            <span class="legend-item"><span class="lvl-icon lvl-icon-1">🏛️</span> Lvl 1: Direksi / BOD</span>
+            <span class="legend-item"><span class="lvl-icon lvl-icon-2">🏢</span> Lvl 2: Divisi</span>
+            <span class="legend-item"><span class="lvl-icon lvl-icon-3">📂</span> Lvl 3: Departemen</span>
+            <span class="legend-item"><span class="lvl-icon lvl-icon-4">⚙️</span> Lvl 4: Unit</span>
+            <span class="legend-item"><span class="lvl-icon lvl-icon-5">👤</span> Lvl 5: Tim</span>
+        </div>
+
+        {{if .Tree}}
+            {{range .Tree}}
+                {{template "node" .}}
+            {{end}}
+        {{else}}
+            <p style="color: #64748b;">Belum ada data organisasi.</p>
+        {{end}}
+    </div>
+</div>
+
+<script>
+    const INTERNAL_KEY = "{{.InternalKey}}";
+
+    async function sendOrgChartRequest(url, payload) {
+        let res;
+        try {
+            res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Internal-Key': INTERNAL_KEY
+                },
+                body: payload ? JSON.stringify(payload) : null
+            });
+        } catch (_) {
+            window.location.href = '/?error=' + encodeURIComponent('Gagal terhubung ke server');
+            return;
+        }
+
+        let data = {};
+        try {
+            data = await res.json();
+        } catch (_) {}
+
+        if (!res.ok || data.success === false) {
+            const msg = (data.error && data.error.message) || data.message || 'Terjadi kesalahan';
+            window.location.href = '/?error=' + encodeURIComponent(msg);
+            return;
+        }
+        window.location.href = '/?success=' + encodeURIComponent(data.message || 'Berhasil');
+    }
+
+    document.getElementById('createForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const parentVal = form.parent_id.value;
+        await sendOrgChartRequest(form.action, {
+            code: form.code.value,
+            name: form.name.value,
+            parent_id: parentVal ? Number(parentVal) : null
+        });
+    });
+
+    document.getElementById('editForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const parentVal = form.parent_id.value;
+        await sendOrgChartRequest(form.action, {
+            code: form.code.value,
+            name: form.name.value,
+            parent_id: parentVal ? Number(parentVal) : null
+        });
+    });
+
+    async function submitDelete(e, confirmMsg) {
+        e.preventDefault();
+        if (!confirm(confirmMsg)) {
+            return false;
+        }
+        await sendOrgChartRequest(e.target.action, null);
+        return false;
+    }
+
+    function openEdit(btn) {
+        const id = btn.dataset.id;
+        const code = btn.dataset.code;
+        const name = btn.dataset.name;
+        const parentId = btn.dataset.parent;
+
+        document.getElementById('editBox').style.display = 'block';
+        document.getElementById('editForm').action = '/org-charts/' + id + '/update';
+        document.getElementById('editCode').value = code;
+        document.getElementById('editName').value = name;
+        document.getElementById('editParent').value = parentId || '';
+        document.getElementById('editBox').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeEdit() {
+        document.getElementById('editBox').style.display = 'none';
+    }
+
+    function toggleAll(isOpen) {
+        document.querySelectorAll('details').forEach(el => el.open = isOpen);
+    }
+</script>
+</body>
+</html>
+
+{{define "node"}}
+    {{if .Children}}
+        <details open>
+            <summary>
+                <span class="toggle-icon" title="Expand / Collapse"></span>
+                <span class="lvl-icon lvl-icon-{{.Level}}">
+                    {{if eq .Level 1}}🏛️{{else if eq .Level 2}}🏢{{else if eq .Level 3}}📂{{else if eq .Level 4}}⚙️{{else}}👤{{end}}
+                </span>
+                <span class="node-label">{{.Code}}. {{.Name}}</span>
+                <span class="badge badge-lvl-{{.Level}}">Lvl {{.Level}}</span>
+                <span class="child-count">({{len .Children}} sub)</span>
+                <button type="button" class="btn-edit"
+                    data-id="{{.ID}}" data-code="{{.Code}}" data-name="{{.Name}}"
+                    data-parent="{{if .ParentID}}{{.ParentID}}{{end}}"
+                    onclick="event.stopPropagation(); openEdit(this)">Edit</button>
+                <form class="inline-form" action="/org-charts/{{.ID}}/delete" method="POST"
+                    onclick="event.stopPropagation()"
+                    onsubmit="return submitDelete(event, 'Hapus {{.Code}} beserta seluruh turunannya?')">
+                    <button type="submit" class="btn-delete">Hapus</button>
+                </form>
+            </summary>
+            <ul>
+                {{range .Children}}
+                    <li>{{template "node" .}}</li>
+                {{end}}
+            </ul>
+        </details>
+    {{else}}
+        <div class="leaf">
+            <span class="leaf-dot"></span>
+            <span class="lvl-icon lvl-icon-{{.Level}}">
+                {{if eq .Level 1}}🏛️{{else if eq .Level 2}}🏢{{else if eq .Level 3}}📂{{else if eq .Level 4}}⚙️{{else}}👤{{end}}
+            </span>
+            <span class="node-label">{{.Code}}. {{.Name}}</span>
+            <span class="badge badge-lvl-{{.Level}}">Lvl {{.Level}}</span>
+            <button type="button" class="btn-edit"
+                data-id="{{.ID}}" data-code="{{.Code}}" data-name="{{.Name}}"
+                data-parent="{{if .ParentID}}{{.ParentID}}{{end}}"
+                onclick="openEdit(this)">Edit</button>
+            <form class="inline-form" action="/org-charts/{{.ID}}/delete" method="POST"
+                onsubmit="return submitDelete(event, 'Hapus unit {{.Code}}?')">
+                <button type="submit" class="btn-delete">Hapus</button>
+            </form>
+        </div>
+    {{end}}
+{{end}}
