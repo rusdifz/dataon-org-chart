@@ -39,6 +39,7 @@ WORKDIR /app
 
 COPY --from=build /out/app /app/app
 COPY --from=build /src/migrations /app/migrations
+COPY --from=build /src/views /app/views
 
 RUN chown -R app:app /app
 USER app:app

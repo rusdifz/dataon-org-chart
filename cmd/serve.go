@@ -16,7 +16,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-const defaultPort = "3000"
+const defaultPort = "8001"
 
 var serveCmd = &cobra.Command{
 	Use:   "serve",
