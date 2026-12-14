@@ -1,0 +1,12 @@
+# Exclude Dockerfile so Vercel uses Go Serverless (api/index.go + vercel.json)
+Dockerfile
+
+# Exclude local secrets, docs, and build artifacts
+.env
+.env.*
+bin/
+.git
+Makefile
+Readme.md
+CLAUDE.md
+migrations/
